@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Data Checks for Small Organisations</title>
+<style>
+  :root { color-scheme: dark; font: 100%/1.5 system-ui, sans-serif; background: #101a2d; color: #eff3fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: min(100% - 2rem, 42rem); margin: clamp(2rem, 8vw, 5rem) auto; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; margin: 0 0 1rem; letter-spacing: -.025em; }
+  h2 { font-size: 1.4rem; margin: 0 0 .4rem; }
+  p { margin: 0 0 1rem; }
+  .context { color: #becbde; }
+  form, article { background: #19263c; border: 1px solid #495875; border-radius: .75rem; padding: 1.25rem; margin-block: 1rem; }
+  label { display: block; font-weight: 650; margin-bottom: .5rem; }
+  select, button { font: inherit; border-radius: .35rem; padding: .55rem .75rem; }
+  select { width: 100%; background: #101a2d; color: inherit; border: 1px solid #99a8bf; }
+  button { margin-top: .9rem; background: #f2c774; border: 1px solid transparent; color: #142037; font-weight: 700; cursor: pointer; }
+  :focus-visible { outline: 3px solid #f2c774; outline-offset: 3px; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .55rem 1rem; }
+  dt { color: #becbde; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  article p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI Data Checks for Small Organisations</h1>
+  <p>A fictional charity uses an AI assistant to file case summaries. Check the destination recorded in a sample event against the charity’s approved list.</p>
+  <p class="context">This simulation checks event metadata only. It cannot verify delivery or block transfers.</p>
+  <form id="check">
+    <label for="event">Sample event</label>
+    <select id="event">
+      <option value="0">Case summary A</option>
+      <option value="1">Case summary B</option>
+      <option value="2">Case summary C</option>
+    </select>
+    <button type="submit">Check destination</button>
+  </form>
+  <section id="result" aria-live="polite" aria-atomic="true">
+    <article id="report" hidden>
+      <h2 id="outcome"></h2>
+      <dl>
+        <dt>Event ID</dt><dd id="event-id"></dd>
+        <dt>Recorded destination</dt><dd id="destination"></dd>
+        <dt>Approved destination</dt><dd id="approved"></dd>
+      </dl>
+      <p id="reason"></p>
+    </article>
+  </section>
+  <noscript>Enable JavaScript to run the simulated checks.</noscript>
+</main>
+<script>
+  const policy = { approvedDestinations: ["case-system"] };
+  const events = [
+    { id: "A", destination: "case-system" },
+    { id: "B", destination: "external-storage" },
+    { id: "C", destination: null }
+  ];
+
+  function assessDestination(destination, approvedDestinations) {
+    if (typeof destination !== "string" || destination.trim() === "") {
+      return {
+        outcome: "Needs review",
+        reason: "The event has no recorded destination. Check the connector log before approving the workflow."
+      };
+    }
+
+    if (approvedDestinations.includes(destination)) {
+      return {
+        outcome: "Pass",
+        reason: "The recorded destination is on the approved list."
+      };
+    }
+
+    return {
+      outcome: "Policy violation",
+      reason: "The recorded destination is outside the approved list. Check the connector settings and confirm where the case summary was filed."
+    };
+  }
+
+  const form = document.getElementById("check");
+  const selection = document.getElementById("event");
+  const report = document.getElementById("report");
+
+  selection.addEventListener("change", () => { report.hidden = true; });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const sample = events[Number(selection.value)];
+    const { outcome, reason } = assessDestination(sample.destination, policy.approvedDestinations);
+    document.getElementById("outcome").textContent = outcome;
+    document.getElementById("event-id").textContent = sample.id;
+    document.getElementById("destination").textContent = sample.destination ?? "Missing";
+    document.getElementById("approved").textContent = policy.approvedDestinations.join(", ");
+    document.getElementById("reason").textContent = reason;
+    report.hidden = false;
+  });
+</script>
+</body>
+</html>
